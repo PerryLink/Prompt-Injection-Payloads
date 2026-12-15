@@ -37,6 +37,24 @@ def test_list_with_severity(runner):
     assert result.exit_code == 0
 
 
+def test_list_combines_category_and_severity(runner):
+    result = runner.invoke(
+        main,
+        ["list", "--category", "instruction-injection", "--severity", "medium"],
+    )
+    assert result.exit_code == 0
+    assert "Found 1 payload" in result.output
+
+
+def test_list_combined_filters_can_be_empty(runner):
+    result = runner.invoke(
+        main,
+        ["list", "--category", "role-hijacking", "--severity", "low"],
+    )
+    assert result.exit_code == 0
+    assert "No payloads found." in result.output
+
+
 def test_show_command(runner):
     result = runner.invoke(main, ["show", "rh-001"])
     assert result.exit_code == 0

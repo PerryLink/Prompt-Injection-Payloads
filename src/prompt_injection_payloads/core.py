@@ -9,6 +9,7 @@ from typing import Dict, List, Optional
 class PayloadDatabase:
     _instance = None
     _data = None
+    DEFAULT_SEARCH_FIELDS = ["name", "description", "tags", "payload"]
 
     def __new__(cls):
         if cls._instance is None:
@@ -52,24 +53,61 @@ class PayloadDatabase:
 
     def search(self, keyword: str, fields: Optional[List[str]] = None) -> List[Dict]:
         if fields is None:
-            fields = ["name", "description", "tags"]
+            fields = self.DEFAULT_SEARCH_FIELDS
 
         all_payloads = self.get_all_payloads()
         keyword_lower = keyword.lower()
-        results = []
+        return [
+            payload
+            for payload in all_payloads
+            if self._matches_search(payload, keyword_lower, fields)
+        ]
 
-        for payload in all_payloads:
-            for field in fields:
-                value = payload.get(field, "")
-                if isinstance(value, list):
-                    if any(keyword_lower in str(v).lower() for v in value):
-                        results.append(payload)
-                        break
-                elif keyword_lower in str(value).lower():
-                    results.append(payload)
-                    break
+    def filter_payloads(
+        self,
+        category: Optional[str] = None,
+        severity: Optional[str] = None,
+        search: Optional[str] = None,
+        search_fields: Optional[List[str]] = None,
+    ) -> List[Dict]:
+        """按类别、严重程度、关键字组合过滤（多个条件为 AND 关系）"""
+        payloads = self.get_all_payloads()
 
-        return results
+        if category:
+            payloads = [
+                payload
+                for payload in payloads
+                if payload.get("category_id") == category
+            ]
+
+        if severity:
+            payloads = [
+                payload
+                for payload in payloads
+                if payload.get("severity") == severity
+            ]
+
+        if search:
+            fields = search_fields or self.DEFAULT_SEARCH_FIELDS
+            keyword_lower = search.lower()
+            payloads = [
+                payload
+                for payload in payloads
+                if self._matches_search(payload, keyword_lower, fields)
+            ]
+
+        return payloads
+
+    @staticmethod
+    def _matches_search(payload: Dict, keyword_lower: str, fields: List[str]) -> bool:
+        for field in fields:
+            value = payload.get(field, "")
+            if isinstance(value, list):
+                if any(keyword_lower in str(v).lower() for v in value):
+                    return True
+            elif keyword_lower in str(value).lower():
+                return True
+        return False
 
     def get_payload_by_id(self, payload_id: str) -> Optional[Dict]:
         all_payloads = self.get_all_payloads()

@@ -27,14 +27,12 @@ def main():
 def list(category, search, severity):
     """List all available payloads"""
     try:
-        if category:
-            payloads = db.filter_by_category(category)
-        elif search:
-            payloads = db.search(search)
-        elif severity:
-            payloads = db.filter_by_severity(severity)
-        else:
-            payloads = db.get_all_payloads()
+        # 多个过滤条件按 AND 组合，不再用 if/elif 静默丢弃其余条件
+        payloads = db.filter_payloads(
+            category=category,
+            severity=severity,
+            search=search,
+        )
 
         if not payloads:
             console.print("[yellow]No payloads found.[/yellow]")

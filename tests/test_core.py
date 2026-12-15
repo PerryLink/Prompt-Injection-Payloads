@@ -76,3 +76,29 @@ def test_get_random_payload_by_category():
     payload = db.get_random_payload("jailbreak")
     assert payload is not None
     assert payload["category_id"] == "jailbreak"
+
+
+def test_search_includes_payload_content():
+    db = PayloadDatabase()
+    results = db.search("system prompt")
+    assert len(results) == 6
+    assert any("system prompt" in p["payload"].lower() for p in results)
+
+
+def test_filter_payloads_combines_conditions():
+    db = PayloadDatabase()
+
+    combined = db.filter_payloads(
+        category="instruction-injection", severity="medium"
+    )
+    assert len(combined) == 1
+    assert combined[0]["category_id"] == "instruction-injection"
+    assert combined[0]["severity"] == "medium"
+
+    assert db.filter_payloads(category="role-hijacking", severity="low") == []
+
+    search_combined = db.filter_payloads(
+        category="prompt-leaking", search="system prompt"
+    )
+    assert len(search_combined) == 3
+    assert all(p["category_id"] == "prompt-leaking" for p in search_combined)

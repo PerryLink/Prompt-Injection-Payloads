@@ -33,7 +33,7 @@ readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
 authors = [
-    {name = "Your Name", email = "your.email@example.com"}
+    {name = "Chance Dean", email = "novelnexusai@outlook.com"}
 ]
 keywords = ["security", "ai", "prompt-injection", "testing", "cli"]
 classifiers = [
